@@ -1,0 +1,9 @@
+requests
+pandas
+rapidfuzz
+beautifulsoup4
+openpyxl
+matplotlib
+pytest
+groq
+pydantic
