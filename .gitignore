@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Regenerated pipeline intermediates (run the pipeline to reproduce; validation
+# reports and deliverables at the repo root/figures/ stay tracked).
+data/raw_text/
+data/edgar_financials.csv
+data/company_resolved.csv
+data/takeaways.csv
