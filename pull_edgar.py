@@ -3,12 +3,13 @@
 SEC requires a descriptive User-Agent header on every request (config.SEC_USER_AGENT).
 """
 import time
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
 import requests
 
-from config import COMPANIES, SEC_USER_AGENT
+from config import CIK_OVERRIDES, COMPANIES, SEC_USER_AGENT
 
 HEADERS = {"User-Agent": SEC_USER_AGENT}
 TICKER_MAP_URL = "https://www.sec.gov/files/company_tickers.json"
@@ -17,6 +18,8 @@ FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json"
 # XBRL tags checked in priority order — different filers tag revenue differently.
 REVENUE_TAGS = [
     "Revenues",
+    # Lenders like SoFi report total net revenue here; the ASC 606 tags below are fee revenue only.
+    "RevenuesNetOfInterestExpense",
     "RevenueFromContractWithCustomerExcludingAssessedTax",
     "RevenueFromContractWithCustomerIncludingAssessedTax",
     "InterestAndDividendIncomeOperating",
@@ -28,6 +31,13 @@ def build_ticker_to_cik() -> dict:
     resp.raise_for_status()
     rows = resp.json().values()
     return {row["ticker"].upper(): row["cik_str"] for row in rows}
+
+
+# A 10-K "FY" entry can still be a quarter (e.g. Q4 disclosures); keep only ~12-month periods.
+def _is_full_year(u: dict) -> bool:
+    if "start" not in u:
+        return False
+    return (date.fromisoformat(u["end"]) - date.fromisoformat(u["start"])).days > 300
 
 
 def latest_annual_revenue(facts: dict) -> tuple:
@@ -43,11 +53,13 @@ def latest_annual_revenue(facts: dict) -> tuple:
         candidates.extend(
             u
             for u in node.get("units", {}).get("USD", [])
-            if u.get("form") == "10-K" and u.get("fp") == "FY"
+            if u.get("form") == "10-K" and u.get("fp") == "FY" and _is_full_year(u)
         )
     if not candidates:
         return None, None, None, None
-    best = max(candidates, key=lambda u: u["end"])
+    # Latest year wins; within it the largest tag, since a total is never below its components
+    # (e.g. SoFi: $3.6B net revenue vs $0.6B fee-only revenue).
+    best = max(candidates, key=lambda u: (u["end"], u["val"]))
     return best["val"], best.get("fy"), best.get("form"), best.get("filed")
 
 
@@ -55,7 +67,7 @@ def pull_all() -> pd.DataFrame:
     ticker_to_cik = build_ticker_to_cik()
     rows = []
     for ticker, company in COMPANIES.items():
-        cik = ticker_to_cik.get(ticker)
+        cik = CIK_OVERRIDES.get(ticker) or ticker_to_cik.get(ticker)
         if cik is None:
             rows.append({"ticker": ticker, "company": company, "cik": None,
                          "revenue_usd": None, "fiscal_year": None, "form": None, "filed_date": None})

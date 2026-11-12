@@ -90,8 +90,9 @@ def build(edgar_csv: Path, out_path: Path) -> None:
     hi = max(TAM_SWEEP) * max(SHARE_SWEEP)
     ws5.append([f"Full sweep range: ${lo/1e9:,.1f}B (TAM ${min(TAM_SWEEP)/1e9:.0f}B x {min(SHARE_SWEEP):.0%} share)"
                 f" to ${hi/1e9:,.1f}B (TAM ${max(TAM_SWEEP)/1e9:.0f}B x {max(SHARE_SWEEP):.0%} share)."])
-    ws5.append(["Bottom-up floor of $" + f"{bottom_up_total/1e9:.1f}B sits inside this range, closest to the"
-                " TAM=$50B / share=65% cell — our headline base case."])
+    implied_share = bottom_up_total / TOTAL_TAM_ESTIMATE_USD
+    ws5.append([f"Bottom-up floor of ${bottom_up_total/1e9:.1f}B = {implied_share:.0%} of the"
+                f" ${TOTAL_TAM_ESTIMATE_USD/1e9:.0f}B TAM base case (mid-case share assumption: {SHARE_MID:.0%})."])
 
     for ws_ in wb.worksheets:
         for col_cells in ws_.columns:

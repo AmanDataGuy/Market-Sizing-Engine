@@ -24,12 +24,13 @@ filings and public industry pages?
 
 ## Headline Result
 
-**$27.5B – $37.5B, midpoint ~$32.5B**
+**$27.5B – $37.5B, evidence points to the top (≥ ~$37B)**
 
 ![Sensitivity range](figures/sensitivity_range.png)
 
-Bottom-up floor ($32.1B, sum of 18 tracked companies' FY2025 revenue) sits
-almost exactly on the top-down mid case — the two methods agree within ~1%.
+Bottom-up floor ($37.2B, sum of 19 tracked companies' latest fiscal-year revenue)
+sits 14% above the top-down mid case — the 65% share assumption looks low
+(bottom-up implies ~74% of a $50B TAM).
 
 ---
 
@@ -37,8 +38,8 @@ almost exactly on the top-down mid case — the two methods agree within ~1%.
 
 ![Revenue by company](figures/revenue_by_company.png)
 
-Top 5: OneMain Holdings ($5.5B), FirstCash Holdings ($3.7B), Affirm ($3.2B),
-Enova International ($3.2B), Navient ($3.1B).
+Top 5: OneMain Holdings ($5.5B), Affirm ($4.3B), FirstCash Holdings ($3.7B),
+SoFi ($3.6B), Enova International ($3.2B).
 
 ---
 
@@ -48,7 +49,9 @@ Enova International ($3.2B), Navient ($3.1B).
   recall misses on a literal-mention scan — see `data/entity_resolution_validation.md`
 - **LLM synthesis:** 96% of takeaways (24/25) are complete, source-grounded
   claims on hand review — see `data/llm_synthesis_validation.md`
-- **Known gaps:** LC and CURO excluded (delisted from EDGAR's active ticker
-  list); $50B TAM is a working assumption, not a licensed third-party figure
+- **Known gaps:** CURO excluded (bankrupt 2024, no filings); $50B TAM is a
+  working assumption, not a licensed third-party figure
+- **Revenue fix:** SoFi was first read as $0.6B (fee-only XBRL tag) vs $3.6B
+  total — fixed in `pull_edgar.py`, which moved bottom-up from $32.1B to $37.2B
 - **Every number traces back to EDGAR or a cited public page** — no LLM ever
   invents a market-size figure

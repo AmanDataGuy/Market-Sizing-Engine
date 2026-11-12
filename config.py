@@ -26,6 +26,13 @@ COMPANIES = {
     "NNI": "Nelnet Inc",
 }
 
+# Tickers whose SEC ticker-map entry no longer points at the filer holding the latest 10-K.
+CIK_OVERRIDES = {
+    "LC": 1409970,  # LendingClub renamed to Happen, Inc. (HAPN); same CIK
+    # shortcut: Navient Holdings (new CIK) has no 10-K yet; drop once it files one.
+    "NAVI": 1593538,
+}
+
 SEC_USER_AGENT = "Market Sizing Engine research@example.com"
 
 # Public pages (news / industry, non-EDGAR) used for the LLM-synthesis phase.
